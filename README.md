@@ -1,6 +1,7 @@
 # AERIS and SMART: Reference Prototype
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25108397-blue)](https://doi.org/10.5281/zenodo.25108397)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 
 **Governance-first AI decision-making and adaptive message routing for enterprise event-driven systems**
