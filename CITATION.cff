@@ -15,3 +15,17 @@ keywords:
   - enterprise-messaging
   - decision-architecture
   - fault-injection
+references:
+  - type: book
+    title: "AI-Enabled Event-Driven Architectures: Building Intelligent Enterprise Cloud Systems"
+    authors:
+      - family-names: "Kallayil Sreedharan"
+        given-names: "Sarath Kumar"
+    year: 2026
+  - type: conference-paper
+    title: "AERIS and SMART: Two Governance-First Frameworks for AI-Assisted Decision-Making and Adaptive Message Routing in Enterprise Event-Driven Systems"
+    authors:
+      - family-names: "Kallayil Sreedharan"
+        given-names: "Sarath Kumar"
+    collection-title: "Proceedings of the IEEE Engineering, Technology and Innovation Conference (ETIC)"
+    year: 2026

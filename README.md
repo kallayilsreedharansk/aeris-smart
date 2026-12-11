@@ -1,11 +1,18 @@
 # AERIS and SMART: Reference Prototype
 
-A working prototype of two governance-first frameworks for AI in enterprise event-driven systems:
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
+
+**Governance-first AI decision-making and adaptive message routing for enterprise event-driven systems**
+
+> Reference prototype for the two frameworks introduced in the book *AI-Enabled Event-Driven Architectures: Building Intelligent Enterprise Cloud Systems* (Sarath Kumar Kallayil Sreedharan, 2026) and presented in *"AERIS and SMART: Two Governance-First Frameworks for AI-Assisted Decision-Making and Adaptive Message Routing in Enterprise Event-Driven Systems"* (IEEE ETIC 2026, Los Angeles).
+
+## Overview
 
 - **AERIS (Adaptive Enterprise Reasoning and Intelligent Systems)** separates understanding an event, deciding what it means, planning, acting and learning, and puts a policy check between the decision and the action.
 - **SMART (Self-Managing Adaptive Routing and Transport)** routes messages using business context and live telemetry, with policy filters before any scoring, stability controls and a deterministic fallback.
 
-The frameworks were introduced as conceptual proposals in the paper listed under [Citation](#citation). This repository is the first step of that paper's validation roadmap: a prototype, a failure-injection testbed with conventional baselines, and an AWS deployment.
+The book and the paper present the frameworks as conceptual proposals. This repository is the first step of the paper's validation roadmap: a prototype, a failure-injection testbed with conventional baselines, and an AWS deployment.
 
 **Status: v0.1.0, research prototype.** The simulation results below come from a synthetic workload. They show that the mechanisms behave as designed; they are not evidence of benefit in a production system.
 
@@ -135,11 +142,11 @@ In this demo, all queues are in one region and the order services are stubs. The
 
 ## Citation
 
-If you use this prototype, please cite it (see [CITATION.cff](CITATION.cff)) and the paper that introduces the frameworks:
+If you use this prototype, please cite it (see [CITATION.cff](CITATION.cff)), the book and the paper:
+
+> S. Kallayil Sreedharan, *AI-Enabled Event-Driven Architectures: Building Intelligent Enterprise Cloud Systems*, 1st ed., 2026.
 
 > S. Kallayil Sreedharan, "AERIS and SMART: Two Governance-First Frameworks for AI-Assisted Decision-Making and Adaptive Message Routing in Enterprise Event-Driven Systems," in *Proc. IEEE Engineering, Technology and Innovation Conference (ETIC)*, Los Angeles, CA, USA, Dec. 2026, to be published.
-
-Both frameworks are described in detail in the book *AI-Enabled Event-Driven Architectures: Building Intelligent Enterprise Cloud Systems* (2026).
 
 ## Author
 
