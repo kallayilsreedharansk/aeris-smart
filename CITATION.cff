@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "AERIS and SMART: Reference Prototype"
+authors:
+  - family-names: "Kallayil Sreedharan"
+    given-names: "Sarath Kumar"
+    orcid: "https://orcid.org/0009-0003-7867-4187"
+version: 0.1.0
+date-released: 2026-12-11
+license: MIT
+keywords:
+  - event-driven-architecture
+  - ai-governance
+  - adaptive-routing
+  - enterprise-messaging
+  - decision-architecture
+  - fault-injection

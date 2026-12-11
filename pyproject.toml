@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aeris-smart"
+version = "0.1.0"
+description = "Reference prototype of AERIS (Adaptive Enterprise Reasoning and Intelligent Systems) and SMART (Self-Managing Adaptive Routing and Transport)"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Sarath Kumar Kallayil Sreedharan"}]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+aws = ["boto3>=1.34"]
+dev = ["pytest>=7.4", "boto3>=1.34", "moto[sqs]>=5.0", "ruff>=0.5"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

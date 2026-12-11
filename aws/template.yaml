@@ -1,0 +1,183 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  AERIS and SMART reference prototype. AERIS processes order events through
+  five layers with a policy check; SMART routes alerts and inventory commands
+  to destination queues with policy-first scoring and a deterministic fallback.
+
+Parameters:
+  UseModel:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: >
+      'true' lets an Amazon Bedrock model advise AERIS decisions. 'false' runs
+      on deterministic rules only, with no model access needed.
+  BedrockModelId:
+    Type: String
+    Default: 'anthropic.claude-3-haiku-20240307-v1:0'
+    Description: Bedrock model or inference profile ID used when UseModel is 'true'.
+  UnhealthyServices:
+    Type: String
+    Default: ''
+    Description: >
+      Fault injection. Comma-separated order services to treat as down, for
+      example 'fulfillment_primary'. AERIS should switch to the alternate workflow.
+  UnhealthyDestinations:
+    Type: String
+    Default: ''
+    Description: >
+      Fault injection. Comma-separated SMART destinations to report unhealthy,
+      for example 'us-east-primary'. SMART should route around them.
+
+Globals:
+  Function:
+    Timeout: 30
+    MemorySize: 256
+    Runtime: python3.12
+    Tracing: Active
+    CodeUri: ../src/
+    Environment:
+      Variables:
+        USE_MODEL: !Ref UseModel
+        BEDROCK_MODEL_ID: !Ref BedrockModelId
+        UNHEALTHY_SERVICES: !Ref UnhealthyServices
+        UNHEALTHY_DESTINATIONS: !Ref UnhealthyDestinations
+        DESTINATION_QUEUE_URLS: !Sub >-
+          {"us-east-primary": "${UsEastPrimaryQueue}", "us-west-secondary": "${UsWestSecondaryQueue}",
+          "eu-central": "${EuCentralQueue}", "holding-us": "${HoldingQueue}"}
+
+Resources:
+
+  ##########################
+  # Ingest queues
+  ##########################
+  OrdersIngestQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      SqsManagedSseEnabled: true
+      VisibilityTimeout: 180
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt IngestDLQ.Arn
+        maxReceiveCount: 3
+
+  AlertsIngestQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      SqsManagedSseEnabled: true
+      VisibilityTimeout: 180
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt IngestDLQ.Arn
+        maxReceiveCount: 3
+
+  IngestDLQ:
+    Type: AWS::SQS::Queue
+    Properties:
+      SqsManagedSseEnabled: true
+      MessageRetentionPeriod: 1209600
+
+  ##########################
+  # SMART destinations (one region in this demo; residency labels are in the
+  # SMART configuration, src/aeris_smart/scenarios.py)
+  ##########################
+  UsEastPrimaryQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      SqsManagedSseEnabled: true
+
+  UsWestSecondaryQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      SqsManagedSseEnabled: true
+
+  EuCentralQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      SqsManagedSseEnabled: true
+
+  HoldingQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      SqsManagedSseEnabled: true
+      MessageRetentionPeriod: 1209600
+
+  ReviewQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      SqsManagedSseEnabled: true
+      MessageRetentionPeriod: 1209600
+
+  ##########################
+  # Functions
+  ##########################
+  OrdersFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: aws_handlers.orders.handler
+      Environment:
+        Variables:
+          REVIEW_QUEUE_URL: !Ref ReviewQueue
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource:
+                - !Sub 'arn:${AWS::Partition}:bedrock:*::foundation-model/*'
+                - !Sub 'arn:${AWS::Partition}:bedrock:*:${AWS::AccountId}:inference-profile/*'
+            - Effect: Allow
+              Action: sqs:GetQueueAttributes
+              Resource:
+                - !GetAtt UsEastPrimaryQueue.Arn
+                - !GetAtt UsWestSecondaryQueue.Arn
+                - !GetAtt EuCentralQueue.Arn
+        - SQSSendMessagePolicy: {QueueName: !GetAtt UsEastPrimaryQueue.QueueName}
+        - SQSSendMessagePolicy: {QueueName: !GetAtt UsWestSecondaryQueue.QueueName}
+        - SQSSendMessagePolicy: {QueueName: !GetAtt EuCentralQueue.QueueName}
+        - SQSSendMessagePolicy: {QueueName: !GetAtt HoldingQueue.QueueName}
+        - SQSSendMessagePolicy: {QueueName: !GetAtt ReviewQueue.QueueName}
+      Events:
+        Orders:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt OrdersIngestQueue.Arn
+            BatchSize: 10
+            FunctionResponseTypes: [ReportBatchItemFailures]
+
+  AlertsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: aws_handlers.alerts.handler
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource:
+                - !Sub 'arn:${AWS::Partition}:bedrock:*::foundation-model/*'
+                - !Sub 'arn:${AWS::Partition}:bedrock:*:${AWS::AccountId}:inference-profile/*'
+            - Effect: Allow
+              Action: sqs:GetQueueAttributes
+              Resource:
+                - !GetAtt UsEastPrimaryQueue.Arn
+                - !GetAtt UsWestSecondaryQueue.Arn
+                - !GetAtt EuCentralQueue.Arn
+        - SQSSendMessagePolicy: {QueueName: !GetAtt UsEastPrimaryQueue.QueueName}
+        - SQSSendMessagePolicy: {QueueName: !GetAtt UsWestSecondaryQueue.QueueName}
+        - SQSSendMessagePolicy: {QueueName: !GetAtt EuCentralQueue.QueueName}
+        - SQSSendMessagePolicy: {QueueName: !GetAtt HoldingQueue.QueueName}
+      Events:
+        Alerts:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt AlertsIngestQueue.Arn
+            BatchSize: 10
+            FunctionResponseTypes: [ReportBatchItemFailures]
+
+Outputs:
+  OrdersIngestQueueUrl:
+    Value: !Ref OrdersIngestQueue
+  AlertsIngestQueueUrl:
+    Value: !Ref AlertsIngestQueue
+  ReviewQueueUrl:
+    Value: !Ref ReviewQueue
+  HoldingQueueUrl:
+    Value: !Ref HoldingQueue

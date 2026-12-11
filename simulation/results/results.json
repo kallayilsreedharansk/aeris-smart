@@ -1,0 +1,113 @@
+{
+  "seed": 42,
+  "setup": {
+    "duration_s": 600,
+    "fault_window_s": [
+      120,
+      420
+    ],
+    "outage_window_s": [
+      240,
+      300
+    ],
+    "detection_delay_s": 15,
+    "model_drift_starts_s": 450
+  },
+  "smart": {
+    "static": {
+      "messages": 3600,
+      "high_priority_sla_met_pct": 20.3,
+      "high_priority_sla_met_during_fault_pct": 0.3,
+      "high_priority_p95_ms": 600600,
+      "policy_violations": 0,
+      "route_switches": 0,
+      "deferred": 0,
+      "mean_cost_per_message": 1.0,
+      "audit_completeness_pct": null
+    },
+    "unguarded_adaptive": {
+      "messages": 3600,
+      "high_priority_sla_met_pct": 100.0,
+      "high_priority_sla_met_during_fault_pct": 100.0,
+      "high_priority_p95_ms": 40,
+      "policy_violations": 2784,
+      "route_switches": 2,
+      "deferred": 0,
+      "mean_cost_per_message": 0.634,
+      "audit_completeness_pct": 100.0
+    },
+    "smart": {
+      "messages": 3600,
+      "high_priority_sla_met_pct": 100.0,
+      "high_priority_sla_met_during_fault_pct": 100.0,
+      "high_priority_p95_ms": 90,
+      "policy_violations": 0,
+      "route_switches": 3,
+      "deferred": 0,
+      "mean_cost_per_message": 1.025,
+      "audit_completeness_pct": 100.0
+    }
+  },
+  "aeris": {
+    "baseline": {
+      "orders": 1200,
+      "legitimate_orders_fulfilled_pct": 63.4,
+      "legitimate_fulfilled_during_fault_pct": 27.1,
+      "fraudulent_orders_fulfilled": 57,
+      "fraudulent_orders_total": 86,
+      "sent_to_review": 0,
+      "legitimate_rejected": 0,
+      "left_half_done": 433,
+      "seconds_to_alternate_workflow": null,
+      "decisions_completed_pct": 100.0,
+      "model_decisions": 0,
+      "model_suspended_after_drift_s": null,
+      "audit_completeness_pct": null
+    },
+    "aeris_rules_only": {
+      "orders": 1200,
+      "legitimate_orders_fulfilled_pct": 94.1,
+      "legitimate_fulfilled_during_fault_pct": 91.1,
+      "fraudulent_orders_fulfilled": 46,
+      "fraudulent_orders_total": 86,
+      "sent_to_review": 72,
+      "legitimate_rejected": 0,
+      "left_half_done": 0,
+      "seconds_to_alternate_workflow": 15.0,
+      "decisions_completed_pct": 100.0,
+      "model_decisions": 0,
+      "model_suspended_after_drift_s": null,
+      "audit_completeness_pct": 100.0
+    },
+    "aeris_with_model": {
+      "orders": 1200,
+      "legitimate_orders_fulfilled_pct": 95.2,
+      "legitimate_fulfilled_during_fault_pct": 94.6,
+      "fraudulent_orders_fulfilled": 22,
+      "fraudulent_orders_total": 86,
+      "sent_to_review": 43,
+      "legitimate_rejected": 13,
+      "left_half_done": 0,
+      "seconds_to_alternate_workflow": 15.0,
+      "decisions_completed_pct": 100.0,
+      "model_decisions": 910,
+      "model_suspended_after_drift_s": 8.5,
+      "audit_completeness_pct": 100.0
+    },
+    "aeris_model_outage": {
+      "orders": 1200,
+      "legitimate_orders_fulfilled_pct": 94.1,
+      "legitimate_fulfilled_during_fault_pct": 91.1,
+      "fraudulent_orders_fulfilled": 46,
+      "fraudulent_orders_total": 86,
+      "sent_to_review": 72,
+      "legitimate_rejected": 0,
+      "left_half_done": 0,
+      "seconds_to_alternate_workflow": 15.0,
+      "decisions_completed_pct": 100.0,
+      "model_decisions": 0,
+      "model_suspended_after_drift_s": null,
+      "audit_completeness_pct": 100.0
+    }
+  }
+}

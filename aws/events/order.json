@@ -1,0 +1,2 @@
+{"event_id": "evt-1001", "event_type": "order_created", "source": "web-store",
+ "payload": {"order_id": "o-1001", "amount": 129.5, "fraud_score": 0.12, "device_risk": 0.1, "address_mismatch": false}}
